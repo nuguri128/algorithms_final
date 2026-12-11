@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>미로 생성 알고리즘 비교 — 최종 보고서</title>
+<style>
+@page { size: A4; margin: 16mm 16mm 16mm 16mm; }
+:root { --ink:#22252b; --muted:#6b707a; --accent:#E8572A; --line:#e3e5e8; --soft:#f5f6f7;
+        --b:#2F6FDE; --p:#E0832B; --k:#2E9E6A; }
+* { box-sizing: border-box; }
+body { font-family: "Noto Sans CJK KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+       color: var(--ink); font-size: 10.6pt; line-height: 1.6; margin: 0; }
+h1 { font-size: 24pt; margin: 0 0 4mm; line-height: 1.25; }
+h2 { font-size: 15pt; margin: 0 0 3mm; padding-bottom: 1.5mm; border-bottom: 2px solid var(--ink); }
+h2 .no { color: var(--accent); margin-right: 2mm; }
+h3 { font-size: 11.5pt; margin: 5mm 0 1.5mm; }
+p { margin: 0 0 2.2mm; }
+.cover { page-break-after: always; }
+h2.np { break-before: page; }
+figure, table, .box, h3 { break-inside: avoid; }
+h3 { break-after: avoid; }
+figure img { max-height: 92mm; object-fit: contain; }
+.kicker { color: var(--accent); font-weight: 700; font-size: 9.5pt; letter-spacing: .3px; }
+.muted { color: var(--muted); }
+.small { font-size: 9pt; }
+figure { margin: 3mm 0 3mm; text-align: center; }
+figure img { max-width: 100%; }
+figcaption { font-size: 8.8pt; color: var(--muted); margin-top: 1mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9.4pt; margin: 2mm 0 3mm; }
+th, td { border-bottom: 1px solid var(--line); padding: 1.3mm 2mm; text-align: left; vertical-align: top; }
+th { background: var(--soft); font-weight: 700; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.box { background: var(--soft); border-left: 3px solid var(--accent); padding: 2.5mm 3.5mm; margin: 3mm 0; }
+.box p:last-child { margin-bottom: 0; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.grid3 figure { margin: 0; }
+.tag { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:4px; vertical-align: 1px; }
+code { font-family: "Noto Sans Mono CJK KR", Consolas, monospace; font-size: 9pt; background: var(--soft); padding: 0 1mm; }
+.cover { height: 260mm; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .url { font-size: 12pt; border: 1.5px solid var(--ink); padding: 3mm 4mm; display: inline-block; margin-top: 6mm; }
+.verdict { font-weight: 700; }
+.ok { color: #1f8a55; } .no-ok { color: #c0392b; } .part { color: #b7791f; }
+ol, ul { margin: 0 0 2mm; padding-left: 5mm; }
+li { margin-bottom: 1mm; }
+</style>
+</head>
+<body>
+
+<!-- ============ 1. 표지 ============ -->
+<section class="cover">
+  <div>
+    <div class="kicker">고급알고리즘 개인프로젝트 · 최종 보고서</div>
+    <h1 style="margin-top:6mm">미로 생성 알고리즘 비교<br><span style="font-size:15pt;font-weight:500">재귀 백트래킹 · 랜덤 프림 · 랜덤 크루스칼</span></h1>
+    <div class="url"><b>GitHub 저장소</b>&nbsp;&nbsp;https://github.com/nuguri128/algorithms_final</div>
+    <p style="margin-top:8mm">학번&nbsp; 2026193008<br>이름&nbsp; 박건우</p>
+  </div>
+  <div class="grid3">
+    <figure><img src="../results/fig/maze_backtrack.png"><figcaption>재귀 백트래킹</figcaption></figure>
+    <figure><img src="../results/fig/maze_prim.png"><figcaption>랜덤 프림</figcaption></figure>
+    <figure><img src="../results/fig/maze_kruskal.png"><figcaption>랜덤 크루스칼</figcaption></figure>
+  </div>
+  <div>
+    <p class="small muted">같은 24×24 격자, seed 7. 주황색 선은 왼쪽 위 입구에서 오른쪽 아래 출구까지의 유일한 길.</p>
+    <h3 style="margin-top:2mm">한 장 요약</h3>
+    <ul class="small">
+      <li><b>속도</b>: n=512(26만 칸)에서 백트래킹 200 ms, 프림 302 ms, 크루스칼 831 ms. 백트래킹·프림은 측정 기울기 ≈ 1.0(선형)이지만 크루스칼은 1.27로, 큰 격자에서 메모리 접근이 흩어져 칸당 비용이 커짐.</li>
+      <li><b>메모리</b>: 칸당 백트래킹 13 B, 프림 3.6 B, 크루스칼 125 B. 프림의 후보 목록은 V가 아니라 √V에 비례.</li>
+      <li><b>미로 모양</b>: 막다른 길 비율 10% / 32% / 31%, 크기·모양과 무관. 해 경로는 백트래킹이 압도적으로 김(전체 칸의 17%).</li>
+      <li><b>중간 발표 예상 검증</b>: "프림 pop(i)는 O(V<sup>2</sup>)" 예상은 틀림. 후보 목록이 √V 크기라 차이가 거의 없었음.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 2. 주제와 동기, 문제 ============ -->
+<section>
+  <h2 class="np"><span class="no">1</span>주제와 동기</h2>
+  <p>과제1의 정렬은 결과가 하나로 정해져 있어 속도만 비교할 수 있었다. 미로 생성은 같은 크기·같은 무작위 seed로 돌려도 방식마다 <b>결과물의 모양이 다르다</b>. 그래서 "얼마나 빠른가"와 함께 "어떤 미로가 나오는가"를 숫자로 비교할 수 있다는 점이 끌렸다.</p>
+  <p>세 방식은 모두 격자 그래프의 신장 트리를 만드는 문제로 바꿀 수 있어서, 수업에서 배운 DFS, 프림·크루스칼 MST, 유니온-파인드를 다시 직접 구현하게 된다. 핵심 코드가 방식마다 40~50줄 정도로 짧아 구현보다 실험 설계와 해석에 시간을 더 쓸 수 있었다.</p>
+
+  <h3>문제 정의</h3>
+  <div class="box"><p><b>n × n 격자에서 벽을 허물어, 모든 칸 사이에 길이 정확히 하나만 있는 미로(완전 미로)를 만든다.</b></p></div>
+  <table>
+    <tr><th>미로</th><th>그래프</th><th>크기</th></tr>
+    <tr><td>칸</td><td>정점</td><td>V = n²</td></tr>
+    <tr><td>허물 수 있는 벽</td><td>간선</td><td>E = 2n(n−1) ≈ 2V</td></tr>
+    <tr><td>완전 미로</td><td>신장 트리 (사이클 없음, 연결)</td><td>허문 벽 = V − 1</td></tr>
+  </table>
+  <p>따라서 정확성은 "허문 벽이 V−1개이고 BFS로 모든 칸에 닿는가"로 검사할 수 있다(<code>check.py</code>). 본 실험의 모든 메모리 측정 실행(540회 + 추가 실험)에 대해 이 검사를 통과했다.</p>
+
+  <h3>공통 구현</h3>
+  <p>칸 번호는 <code>i = r·W + c</code>. 미로는 <code>bytearray</code> 두 개(<code>right[i]</code>: i와 i+1 사이, <code>down[i]</code>: i와 i+W 사이)로 저장해 세 방식이 같은 출력 형식을 쓴다. 무작위는 모두 <code>random.Random(seed)</code> 하나로만 만들어서, 같은 seed면 어느 컴퓨터에서든 같은 미로가 나온다.</p>
+
+  <h2 class="np"><span class="no">2</span>비교하는 세 방식</h2>
+  <h3><span class="tag" style="background:var(--b)"></span>방식 1. 재귀 백트래킹 (무작위 DFS) — <code>src/backtrack.py</code></h3>
+  <p>시작 칸을 스택에 넣고, 현재 칸에서 아직 안 가 본 이웃 중 하나를 무작위로 골라 벽을 허물고 이동한다. 갈 곳이 없으면 스택에서 꺼내며 되돌아간다. 각 칸이 한 번 push·pop 되므로 <b>시간 O(V)</b>, 스택이 최악 V칸까지 쌓이므로 <b>추가 메모리 O(V)</b>. 재귀로 짜면 파이썬 재귀 한도(1000)에 걸리므로 <b>명시적 스택</b>으로 구현했다(실험 4에서 확인).</p>
+  <h3><span class="tag" style="background:var(--p)"></span>방식 2. 랜덤 프림 — <code>src/prim.py</code></h3>
+  <p>시작 칸을 미로에 넣고, 미로 안 칸과 밖 칸 사이의 벽을 후보 목록에 넣는다. 후보 중 하나를 <b>균등 무작위</b>로 뽑아, 벽 너머 칸이 아직 밖이면 허물고 그 칸의 벽을 후보에 추가한다. 이는 간선마다 무작위 가중치를 주고 힙을 쓰는 "진짜" 프림이 아니라, 모든 가중치를 같게 둔 <b>단순화 프림</b>이다[2]. 뽑은 자리를 마지막 원소와 바꾼 뒤 <code>pop()</code>하면 한 번에 O(1)이라 <b>시간 O(V)</b>. <code>list.pop(k)</code>로 짠 버전도 같이 측정했다(실험 2).</p>
+  <h3><span class="tag" style="background:var(--k)"></span>방식 3. 랜덤 크루스칼 — <code>src/kruskal.py</code></h3>
+  <p>허물 수 있는 벽 E개를 전부 섞고, 앞에서부터 보며 양쪽 칸이 다른 집합이면 허물고 합친다. 유니온-파인드는 경로 압축 + 랭크 합치기. <b>시간 O(E·α(V)) ≈ O(V)</b>, 벽 목록과 부모 배열 때문에 <b>추가 메모리 O(V+E)</b>. 시작점이 없어 미로 전체가 동시에 자란다. V−1개를 허물면 멈추는데, 실측으로는 그때까지 벽의 약 96%를 살펴봤다.</p>
+</section>
+
+<!-- ============ 3. 기준과 실험 설계 ============ -->
+<section>
+  <h2 class="np"><span class="no">3</span>비교 기준과 실험 설계</h2>
+  <table>
+    <tr><th style="width:18%">기준</th><th style="width:30%">지표</th><th>측정 방법</th></tr>
+    <tr><td>속도</td><td>생성 시간 (ms)</td><td><code>time.perf_counter_ns</code>로 생성 함수 호출만 잼. 그리기·검증 제외. 매 실행 전 <code>gc.collect()</code>. 보조로 무작위 선택 횟수, find 호출 횟수를 셈.</td></tr>
+    <tr><td>메모리</td><td>추가 메모리 최대치 (KB)</td><td><code>tracemalloc</code> peak. 결과 미로(2 B/칸) 포함. tracemalloc이 실행을 느리게 하므로 시간 측정과 따로 실행.</td></tr>
+    <tr><td>미로 품질</td><td>막다른 길 비율, 해 경로 길이</td><td>막다른 길 = 열린 방향이 1개인 칸 / V. 해 경로 = BFS로 구한 왼쪽 위→오른쪽 아래 길의 칸 수.</td></tr>
+    <tr><td>구현 난이도</td><td>핵심 코드 줄 수, 막혔던 부분</td><td>생성 함수에서 주석·빈 줄·docstring을 뺀 줄 수(<code>tokenize</code>로 자동 계산).</td></tr>
+  </table>
+
+  <h3>실험 목록</h3>
+  <table>
+    <tr><th>#</th><th>실험</th><th>설정</th><th class="num">실행 수</th></tr>
+    <tr><td>1</td><td>본 실험 (정사각 격자)</td><td>n = 16, 32, 64, 128, 256, 512 (V = 256 ~ 262,144), seed 0~29, 크기·방식마다 워밍업 1회 버림</td><td class="num">시간 540<br>메모리 540</td></tr>
+    <tr><td>2</td><td>프림 pop 방식</td><td>swap 후 <code>pop()</code> vs <code>list.pop(k)</code>, 실험 1과 같은 크기·seed</td><td class="num">360</td></tr>
+    <tr><td>3</td><td>직사각 격자</td><td>n × 4n (n = 16, 32, 64, 128), seed 0~29</td><td class="num">360</td></tr>
+    <tr><td>4</td><td>재귀 한도</td><td>재귀 버전 백트래킹, n = 16~64, seed 0~9</td><td class="num">50</td></tr>
+    <tr><td>5</td><td>코드 줄 수</td><td>세 생성 함수</td><td class="num">—</td></tr>
+    <tr><td>6</td><td>크루스칼 단계별 시간 (중간 이후 추가)</td><td>벽 목록 만들기 / 섞기 / 유니온-파인드를 따로 잼. 대조군: 섞은 뒤 다시 정렬해 순차 순서로 처리. seed 0~9</td><td class="num">120</td></tr>
+  </table>
+  <p>보고값은 30회의 <b>중앙값</b>과 <b>사분위 범위(IQR)</b>. 시간 복잡도는 log V–log 시간 그래프의 기울기(n ≥ 64 구간, 최소제곱)로 실측 차수를 구해 이론과 비교했다.</p>
+
+  <h3>측정 환경</h3>
+  <table>
+    <tr><th style="width:25%">항목</th><th>값 (<code>results/raw/env.txt</code>)</th></tr>
+    <tr><td>Python</td><td>CPython 3.13.18 (중간 계획은 3.12였으나 실제 측정 환경에 설치된 버전 사용)</td></tr>
+    <tr><td>CPU / 메모리</td><td>Intel Xeon @ 2.30 GHz, 2 코어 / 8 GB</td></tr>
+    <tr><td>OS</td><td>Linux 6.18 (x86_64), 캐시 L2 2 MB/코어</td></tr>
+    <tr><td>라이브러리</td><td>생성·측정은 표준 라이브러리만. 그래프 matplotlib 3.11, 미로 그림 Pillow</td></tr>
+  </table>
+  <div class="box small"><p><b>재현성.</b> 입력 데이터 파일은 없다. 미로는 (방식, 크기, seed)로 완전히 결정되므로 품질 지표와 계수기는 어느 컴퓨터에서든 같은 값이 나온다. 시간·메모리의 절대값은 기계마다 다르지만, <code>python -m bench.run</code> → <code>python -m bench.plot</code> 두 명령으로 모든 표와 그래프를 다시 만들 수 있다(README 참고).</p></div>
+</section>
+
+<!-- ============ 4. 결과: 시간 ============ -->
+<section>
+  <h2 class="np"><span class="no">4</span>결과</h2>
+  <h3>4-1. 생성 시간</h3>
+  <figure><img src="../results/fig/time.png"><figcaption>그림 1. 왼쪽: 생성 시간(중앙값, 막대 = IQR), 범례의 기울기는 n ≥ 64 구간의 log-log 기울기. 오른쪽: 칸 하나당 시간 = 시간 / V.</figcaption></figure>
+  <table>
+    <tr><th>방식</th><th class="num">n=16</th><th class="num">n=64</th><th class="num">n=256</th><th class="num">n=512</th><th class="num">칸당 (n=512)</th><th class="num">실측 기울기</th><th>이론</th></tr>
+    <tr><td><span class="tag" style="background:var(--b)"></span>백트래킹</td><td class="num">0.18 ms</td><td class="num">3.05</td><td class="num">48.2</td><td class="num">200</td><td class="num">0.76 µs</td><td class="num">1.01</td><td>O(V)</td></tr>
+    <tr><td><span class="tag" style="background:var(--p)"></span>프림</td><td class="num">0.24 ms</td><td class="num">4.01</td><td class="num">70.9</td><td class="num">302</td><td class="num">1.15 µs</td><td class="num">1.04</td><td>O(V)</td></tr>
+    <tr><td><span class="tag" style="background:var(--k)"></span>크루스칼</td><td class="num">0.27 ms</td><td class="num">4.51</td><td class="num">138</td><td class="num">831</td><td class="num">3.17 µs</td><td class="num"><b>1.27</b></td><td>O(E·α(V))</td></tr>
+  </table>
+  <p>작은 격자(n ≤ 64)에서는 세 방식의 차이가 1.5배 안쪽이다. n이 커지면 백트래킹과 프림은 칸당 시간이 거의 일정해 이론대로 선형이지만, <b>크루스칼은 V = 2<sup>14</sup>(n=128)을 넘으면서 칸당 시간이 1.1 µs → 3.2 µs로 세 배 가까이 뛴다</b>. n=512에서 크루스칼은 백트래킹의 4.2배다. 크루스칼은 측정값 편차도 가장 컸다(n=512에서 681~1411 ms, 백트래킹은 197~321 ms).</p>
+
+  <h3>4-2. 연산 횟수 (계수기)</h3>
+  <figure><img src="../results/fig/counters.png"><figcaption>그림 2. 왼쪽: 칸당 무작위 선택 횟수와 find 호출 횟수(프림과 크루스칼의 무작위 선택 선은 ≈ 2로 겹침). 가운데: 백트래킹 스택 최대 깊이 / V. 오른쪽: 프림 후보 목록 최대 길이.</figcaption></figure>
+  <p>무작위 선택은 백트래킹이 칸당 정확히 1회(V−1), 프림과 크루스칼은 약 2회(벽 수만큼)였다. 크루스칼의 find 호출은 칸당 3.2~3.8회로 크기가 커져도 거의 일정하다. <b>연산 횟수는 선형인데 시간은 선형보다 빠르게 는다</b> → 연산 하나의 비용이 커진 것이다(5장에서 해석).</p>
+</section>
+
+<!-- ============ 5. 결과: 메모리, 품질 ============ -->
+<section>
+  <h3>4-3. 추가 메모리</h3>
+  <figure><img src="../results/fig/memory.png"><figcaption>그림 3. tracemalloc peak(중앙값). 오른쪽은 칸당 바이트.</figcaption></figure>
+  <table>
+    <tr><th>방식</th><th class="num">peak (n=512)</th><th class="num">칸당</th><th>무엇이 차지하나 (추정, 64비트 CPython)</th></tr>
+    <tr><td>백트래킹</td><td class="num">3,346 KB</td><td class="num">13.1 B</td><td>미로 2 B + visited 1 B + 스택(최대 V의 25%) × (포인터 8 B + int 객체 28 B) ≈ 12 B</td></tr>
+    <tr><td>프림</td><td class="num">927 KB</td><td class="num">3.6 B</td><td>미로 2 B + inside 1 B + 후보 목록(최대 3,916개, V와 무관하게 작음)</td></tr>
+    <tr><td>크루스칼</td><td class="num">31,926 KB</td><td class="num">124.7 B</td><td>벽 목록 2V × (8 + 28 B) + 부모 배열 V × (8 + 28 B) + 미로 2 B + rank 1 B ≈ 111 B + 리스트 여유 공간</td></tr>
+  </table>
+  <p>세 방식 모두 이론상 O(V) 메모리지만 상수 차이가 크다. 크루스칼은 프림의 약 34배를 쓴다. 파이썬에서는 256보다 큰 정수가 각각 28 B짜리 객체여서, 칸 번호를 리스트에 담는 순간 칸당 36 B가 든다. 크루스칼은 이런 리스트를 크기 2V와 V로 두 개 들고 있어 가장 무겁다.</p>
+
+  <h3>4-4. 미로 품질</h3>
+  <figure><img src="../results/fig/quality.png"><figcaption>그림 4. 왼쪽: 막다른 길 비율(n=64, 30회 상자그림). 가운데: 해 경로 길이(중앙값, IQR). 오른쪽: 해 경로가 전체 칸에서 차지하는 비율.</figcaption></figure>
+  <table>
+    <tr><th>방식</th><th class="num">막다른 길 (n=512)</th><th class="num">참고값 [2]</th><th class="num">해 경로 (n=512)</th><th class="num">해 경로 / V</th><th class="num">경로 길이 ∝ n^k, k</th></tr>
+    <tr><td>백트래킹</td><td class="num">10.0%</td><td class="num">10%</td><td class="num">43,696칸</td><td class="num">16.7%</td><td class="num">1.81</td></tr>
+    <tr><td>프림</td><td class="num">32.4%</td><td class="num">32% (단순화)</td><td class="num">1,112칸</td><td class="num">0.42%</td><td class="num">1.01</td></tr>
+    <tr><td>크루스칼</td><td class="num">30.7%</td><td class="num">30%</td><td class="num">2,759칸</td><td class="num">1.05%</td><td class="num">1.21</td></tr>
+  </table>
+  <p>막다른 길 비율은 크기와 seed에 거의 영향받지 않는 방식 고유의 값이고, 미로 생성 알고리즘을 정리한 자료[2]의 값과 1%p 안에서 일치했다. 해 경로는 차이가 훨씬 크다. n=512에서 백트래킹의 해 경로는 프림의 39배다.</p>
+</section>
+
+<!-- ============ 6. 결과: 추가 실험 ============ -->
+<section>
+  <h3>4-5. 추가 실험</h3>
+  <div style="display:grid;grid-template-columns:1fr 1.15fr;gap:5mm;align-items:start">
+    <figure style="margin:0"><img src="../results/fig/prim_pop.png"><figcaption>그림 5. 프림 pop 방식 비교 (실험 2).</figcaption></figure>
+    <div>
+      <p><b>실험 2 — 프림 pop 방식.</b> n=512에서 swap-pop 301 ms, <code>list.pop(k)</code> 325 ms로 <b>8% 차이</b>에 그쳤다. 기울기도 0.94 / 0.93으로 같다. 중간 발표에서는 pop(k) 버전이 O(V<sup>2</sup>)이 되어 n ≥ 256에서 크게 벌어질 것으로 예상했으나 틀렸다(5장).</p>
+      <p><b>실험 4 — 재귀 한도.</b></p>
+      <table>
+        <tr><th>n</th><th class="num">V</th><th class="num">재귀 버전 성공</th><th class="num">스택 최대 깊이</th></tr>
+        <tr><td>16</td><td class="num">256</td><td class="num">10 / 10</td><td class="num">208</td></tr>
+        <tr><td>32</td><td class="num">1,024</td><td class="num">10 / 10</td><td class="num">646</td></tr>
+        <tr><td>48</td><td class="num">2,304</td><td class="num">4 / 10</td><td class="num">1,369</td></tr>
+        <tr><td>64</td><td class="num">4,096</td><td class="num">0 / 10</td><td class="num">2,077</td></tr>
+      </table>
+      <p class="small">중간 발표에서는 "64×64부터 걸린다"고 했지만, 실제로는 48×48에서 이미 10번 중 6번 RecursionError가 났다. 재귀 한도는 칸 수 V가 아니라 <b>스택 최대 깊이</b>로 정해지기 때문이다.</p>
+    </div>
+  </div>
+  <figure><img src="../results/fig/rect.png"><figcaption>그림 6. 직사각 격자 n × 4n (실선) vs 같은 칸 수의 정사각 격자 (점선) (실험 3).</figcaption></figure>
+  <p><b>실험 3 — 직사각 격자.</b> 막다른 길 비율은 모양과 무관하게 그대로였다(128×512에서 10.0% / 32.4% / 30.7%). 해 경로는 세 방식 모두 정사각보다 길어졌는데(같은 V=65,536에서 프림 553 → 788칸, 크루스칼 1,241 → 1,792칸), 입구에서 출구까지의 맨해튼 거리가 2n=512에서 H+W=640으로 늘었기 때문이다. 시간은 같은 V의 정사각과 비교해 백트래킹·프림은 3% 이내, 크루스칼은 11% 차이(122.6 vs 138.1 ms)로 크루스칼 자체의 측정 편차(IQR 129~156 ms)와 비슷한 수준이었다. 시간은 격자 모양이 아니라 칸 수로 정해진다.</p>
+  <p><b>실험 5 — 구현 난이도.</b> 핵심 생성 함수 줄 수는 백트래킹 41줄, 프림 47줄, 크루스칼 53줄(유니온-파인드 포함). 구현에서 주의할 곳은 백트래킹의 재귀 한도(실험 4)와, 프림에서 "두 칸 모두 이미 미로 안인 벽"을 버리는 조건(빠뜨리면 사이클이 생김)이었다. 크루스칼은 줄 수가 가장 많지만 벽 목록 · 섞기 · 유니온-파인드가 교과서 그대로라 각 부분을 따로 검증하기 쉽다. 중간 계획에 넣었던 디버깅 시간은 따로 기록하지 않아 지표에서 뺐다.</p>
+</section>
+
+<!-- ============ 7. 해석 ============ -->
+<section>
+  <h3 style="margin-top:6mm">4-6. 다른 환경에서 다시 실행 (GitHub Codespaces)</h3>
+  <p>남이 그대로 돌려볼 수 있는지 확인하려고, GitHub에 올린 저장소를 <b>GitHub Codespaces</b>(브라우저에서 여는 리눅스 환경)에서 README 순서대로 처음부터 다시 실행했다. 코드는 고치지 않았다.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4mm;align-items:start">
+    <figure style="margin:0"><img src="img/cs_check.png" style="border:1px solid var(--line)"><figcaption>정확성 검사 통과</figcaption></figure>
+    <figure style="margin:0"><img src="img/cs_run.png" style="border:1px solid var(--line)"><figcaption>전체 실험 1~6 완료 (669초)</figcaption></figure>
+  </div>
+  <figure><img src="img/cs_table.png" style="max-width:62%;border:1px solid var(--line)"><figcaption>그림 8. Codespaces에서 얻은 결과 요약 (n=512, seed 30개 중앙값)</figcaption></figure>
+  <table>
+    <tr><th>n = 512</th><th class="num">원래 환경</th><th class="num">Codespaces</th><th>비교</th></tr>
+    <tr><td>시간 (백트래킹 / 프림 / 크루스칼, ms)</td><td class="num">200 / 302 / 831</td><td class="num">315 / 503 / 632</td><td>크루스칼만 빨라짐</td></tr>
+    <tr><td>크루스칼 ÷ 백트래킹</td><td class="num">4.2배</td><td class="num">2.0배</td><td>순서는 같고 차이 크기가 다름</td></tr>
+    <tr><td>메모리 (KB)</td><td class="num">3,346 / 927 / 31,926</td><td class="num">3,346 / 927 / 31,926</td><td>완전히 같음</td></tr>
+    <tr><td>막다른 길</td><td class="num">10.0% / 32.4% / 30.7%</td><td class="num">10.0% / 32.4% / 30.7%</td><td>완전히 같음</td></tr>
+    <tr><td>해 경로 (칸)</td><td class="num">43,696 / 1,112 / 2,759</td><td class="num">43,696 / 1,112 / 2,759</td><td>완전히 같음</td></tr>
+  </table>
+  <p>막다른 길 비율과 해 경로 길이는 seed로 미로가 결정되므로 예상대로 소수점까지 같았다. 메모리도 같았는데, <code>tracemalloc</code>은 파이썬이 할당한 객체 크기를 세므로 기계와 무관하기 때문이다.</p>
+  <p>시간은 달랐다. 백트래킹과 프림은 Codespaces에서 약 1.6배 느려졌는데, <b>크루스칼만 오히려 24% 빨라졌다</b>. 그래서 크루스칼이 가장 느리다는 순서는 두 환경에서 같지만, 백트래킹과의 차이는 4.2배에서 2.0배로 줄었다. Codespaces의 CPU 사양은 확인하지 못했지만, 5-1에서 본 것처럼 크루스칼의 추가 비용이 무작위 메모리 접근(캐시 미스)에서 나온다면 이 결과가 설명된다. 캐시가 더 크거나 메모리 접근이 빠른 CPU에서는 크루스칼의 약점만 줄어들고, 인터프리터 연산 위주인 나머지 두 방식은 코어 속도를 따라가기 때문이다(추정). 결론적으로 <b>"크루스칼이 큰 격자에서 몇 배 느린가"는 하드웨어에 크게 좌우되며</b>, 한 기계의 측정만으로 일반화하면 안 된다는 점을 확인했다.</p>
+
+  <h2 class="np"><span class="no">5</span>해석: 이론과 실측</h2>
+  <h3>5-1. 크루스칼은 왜 선형보다 빨리 느려지나</h3>
+  <figure><img src="../results/fig/kruskal_breakdown.png" style="max-width:82%"><figcaption>그림 7. 크루스칼을 단계별로 나눈 칸당 시간 (실험 6, seed 0~9 중앙값).</figcaption></figure>
+  <p>find 호출 수는 칸당 약 3.8회로 일정하고(그림 2), α(V)는 이 크기에서 사실상 상수(≤ 4)다. 그런데 칸당 시간은 세 배가 됐다. 가설은 <b>메모리 접근의 지역성</b>이다. 백트래킹과 프림은 현재 칸의 바로 옆 칸만 건드리므로 최근에 쓴 메모리를 다시 쓴다. 크루스칼은 섞인 순서로 벽을 보므로 격자 전체에 흩어진 <code>parent</code> 항목을 무작위로 읽고, 데이터가 CPU 캐시보다 커지는 순간 매 접근이 캐시 미스가 된다.</p>
+  <p>크기를 맞춰 보면 근거가 하나 더 있다. 측정 CPU의 L2 캐시는 코어당 2 MB인데, 크루스칼의 메모리 peak는 n=128(V=2<sup>14</sup>)에서 1.96 MB, n=256(V=2<sup>16</sup>)에서 7.9 MB다. 칸당 시간이 꺾여 올라가는 지점(그림 1 오른쪽)이 정확히 <b>데이터가 L2를 넘는 구간</b>과 겹친다. 같은 크기에서 백트래킹(1.0 MB)과 프림(0.27 MB)은 아직 L2 안에 있고, 접근도 이웃 칸 위주다.</p>
+  <p>이를 확인하려고 <b>같은 작업량을 순차 순서로 처리하는 대조군</b>을 만들었다(섞은 벽 목록을 다시 정렬). 결과(그림 7):</p>
+  <ul>
+    <li>유니온-파인드 단계: 무작위 순서는 V=2<sup>8</sup> → 2<sup>18</sup>에서 칸당 0.45 → <b>1.18 µs</b>로 2.6배, 순차 순서는 0.42 → <b>0.55 µs</b>로 거의 일정.</li>
+    <li>벽 섞기(<code>shuffle</code>)도 무작위 위치끼리 바꾸는 작업이라 V=2<sup>16</sup> 이후 0.34 → 0.62 µs로 증가. 벽 목록 만들기(순차)는 일정.</li>
+  </ul>
+  <p>즉 증가분은 연산 횟수가 아니라 접근 순서에서 나온다. 시간 복잡도는 "연산 횟수"를 세는 모델이라 메모리 계층을 반영하지 않으며, 표의 O(V)만 보고 판단하면 큰 입력에서 실측과 어긋날 수 있다. 크루스칼의 측정 편차가 큰 것도 캐시·메모리 상태에 민감한 작업이라는 점과 맞는다. 단, 이 실험은 별도 실행이라 실험 1의 절대값(3.17 µs/칸)보다 낮게 나왔다(1.9 µs/칸). 같은 환경에서도 큰 크기의 크루스칼은 실행마다 차이가 커서, 절대값보다 <b>증가 추세</b>를 근거로 삼았다.</p>
+
+  <h3>5-2. 프림 pop(k)는 왜 느려지지 않았나 — 예상이 틀린 이유</h3>
+  <p>중간 발표에서는 "후보 목록이 O(V) 크기 → pop(k)가 O(V) → 전체 O(V<sup>2</sup>)"로 예상했다. 그러나 실측한 후보 목록 최대 길이는 n=512에서 3,916개로, V(262,144)의 1.5%였고 <b>n에 비례</b>했다(그림 2 오른쪽, 기울기 1.03). 단순화 프림은 시작점에서 거의 원형으로 퍼지므로 후보 목록은 "자라는 영역의 둘레" 크기, 즉 O(√V)다. 따라서 pop(k)는 O(V^1.5)이고, 그마저도 C로 된 <code>memmove</code>로 수천 개 포인터를 옮기는 일이라(수 µs) 파이썬 인터프리터의 한 단계 비용과 비슷한 수준이다. 이 크기 범위에서는 차수 차이가 보이지 않는다. <b>최악의 경우 분석(후보 목록 ≤ E)이 실제 입력에서의 크기와 크게 다를 수 있다</b>는 사례다.</p>
+
+  <h3>5-3. 메모리: 같은 O(V)라도 상수가 30배</h3>
+  <p>백트래킹 스택은 최악 V지만 실제 최대 깊이는 n=16에서 V의 62%, n=512에서 <b>25%</b>로 크기가 커질수록 비율이 줄었다. 프림의 실제 추가 메모리는 O(√V)여서 결과 미로를 담는 2 B/칸이 대부분이다. 크루스칼은 E개 벽 목록을 통째로 들고 있어야 하는 알고리즘 구조 때문에 가장 무겁다.</p>
+</section>
+
+<section>
+  <h3>5-4. 미로 모양: 같은 "신장 트리"인데 왜 이렇게 다른가</h3>
+  <p><b>백트래킹</b>은 막힐 때까지 한 방향으로 계속 파고들기 때문에 길고 구불구불한 복도가 생기고, 분기가 적어 막다른 길이 10%뿐이다. 입구→출구 길이 그 긴 복도를 따라가므로 경로 길이가 n^1.81 ≈ V^0.9로 늘어 거의 면적에 비례한다(n=512에서 전체의 17%). 사람이 풀기엔 길지만 갈림길이 적어 "길기만 한" 미로다.</p>
+  <p><b>프림(단순화)</b>은 경계 전체에서 균등하게 한 칸씩 자라 시작점 중심으로 퍼진다. 그래서 시작점(입구)에서 어떤 칸까지의 경로가 거의 최단 거리를 따른다. 실측 경로 길이 1,112칸은 맨해튼 거리 2n = 1,024의 1.09배이고, 지수도 1.01로 n에 비례한다. 짧은 가지가 많아 막다른 길(32%)은 가장 많지만, 정답 길은 거의 직선이라 쉬운 미로다.</p>
+  <p><b>크루스칼</b>은 무작위 간선 가중치에 대한 최소 신장 트리와 같다(섞은 순서 = 가중치 순서). 해 경로 길이 지수는 1.21로 프림(1.0)과 백트래킹(1.8) 사이에 있다. 시작점이 없어 미로 전체가 여기저기서 동시에 자라므로 위치에 따른 치우침이 없고 질감이 고르다. 그 결과 길이 적당히 돌아가면서도 막다른 길(31%)이 많아, 세 방식 중 "풀 만한" 미로에 가장 가깝다.</p>
+  <div class="box"><p>정리하면, 세 방식은 같은 문제(신장 트리)를 풀지만 <b>"어떤 신장 트리가 나오기 쉬운가"</b>의 분포가 달라서 미로의 성격이 갈린다. 속도와 메모리는 상수 배 차이지만, 해 경로 길이는 <b>지수</b> 자체가 다르다(1.0 / 1.2 / 1.8).</p></div>
+
+  <h3>5-5. 중간 발표 예상 검증</h3>
+  <table>
+    <tr><th style="width:36%">중간 발표의 예상</th><th style="width:12%">결과</th><th>실측</th></tr>
+    <tr><td>셋 다 O(V)지만 크루스칼이 상수 때문에 가장 느릴 것</td><td class="verdict part">절반 맞음</td><td>가장 느린 것은 맞음. 그러나 이유는 상수만이 아니라 큰 V에서 캐시 미스로 칸당 비용이 늘어나는 것(기울기 1.27).</td></tr>
+    <tr><td>프림 pop(i) 버전은 O(V<sup>2</sup>), n ≥ 256에서 크게 벌어질 것</td><td class="verdict no-ok">틀림</td><td>n=512에서 8% 차이. 후보 목록이 O(√V)라 pop(k) 비용이 작음.</td></tr>
+    <tr><td>백트래킹 스택은 실제로 얼마나 쌓이나</td><td class="verdict ok">측정함</td><td>V의 62%(n=16) → 25%(n=512). 비율은 크기가 클수록 감소.</td></tr>
+    <tr><td>재귀로 짜면 64×64부터 재귀 한도에 걸림</td><td class="verdict part">더 일찍</td><td>48×48에서 이미 6/10 실패. 기준은 칸 수가 아니라 스택 깊이.</td></tr>
+    <tr><td>예상 모양: 긴 복도 / 짧은 가지 多 / 고른 질감</td><td class="verdict ok">맞음</td><td>막다른 길 10% / 32% / 31%, 해 경로 지수 1.8 / 1.0 / 1.2로 수치로 확인.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 8. 장단점, 발전 방향 ============ -->
+<section>
+  <h2 class="np"><span class="no">6</span>장단점</h2>
+  <table>
+    <tr><th style="width:15%">방식</th><th style="width:42%">장점</th><th>단점</th></tr>
+    <tr><td><b>백트래킹</b></td><td>가장 빠르고(n=512에서 200 ms) 연산이 가장 적음(무작위 선택 V−1회). 코드가 가장 짧음. 해 경로가 길어 "오래 걸리는" 미로를 원할 때 적합.</td><td>갈림길이 적어 막상 풀면 단조로움. 스택이 V의 25%까지 쌓여 메모리는 프림의 3.6배. 재귀로 짜면 작은 격자에서도 실패.</td></tr>
+    <tr><td><b>프림 (단순화)</b></td><td>메모리가 가장 적음(칸당 3.6 B, 추가분은 O(√V)). 속도도 선형 유지. pop 구현을 대충 해도 실용 범위에서는 손해가 작음.</td><td>입구 근처에서 방사형으로 퍼져 정답 길이 거의 직선 → 막다른 길은 많아도 쉬운 미로. 시작점 위치에 따라 모양이 치우침.</td></tr>
+    <tr><td><b>크루스칼</b></td><td>시작점이 없어 위치에 따른 치우침이 없고 질감이 고름. 해 경로 길이가 중간이라 난이도 균형이 좋음. 유니온-파인드 구조가 교과서적이라 검증이 쉬움.</td><td>가장 느리고(백트래킹의 2~4배, 기계에 따라 다름 — 4-6) 큰 격자에서 캐시 미스로 선형보다 빨리 느려짐. 메모리가 가장 큼(칸당 125 B, 프림의 34배). 실행마다 시간 편차가 큼.</td></tr>
+  </table>
+  <div class="box"><p><b>상황별 선택.</b> 게임에서 실시간으로 큰 미로를 만든다면 백트래킹(속도) 또는 프림(메모리). 사람이 풀 "적당히 어려운" 미로가 필요하면 크루스칼이 모양 면에서 가장 균형 잡혀 있고, 수천 칸 이하에서는 속도 차이(수 ms)도 문제가 되지 않는다.</p></div>
+
+  <h2 style="margin-top:7mm"><span class="no">7</span>발전 방향</h2>
+  <ol>
+    <li><b>크루스칼의 메모리·캐시 문제 줄이기.</b> 파이썬 리스트 대신 <code>array('i')</code>나 C 구현으로 정수를 4 B 연속 메모리에 담으면 칸당 메모리가 125 B → 약 13 B로 줄고 캐시 미스도 줄 것이다. 같은 실험을 C로 다시 하면 "인터프리터 비용에 가려진" 차수 차이(프림 pop(k)의 V^1.5 등)가 보일지 확인하고 싶다.</li>
+    <li><b>진짜 프림(무작위 가중치 + 힙)과 비교.</b> 이론상 같은 가중치면 크루스칼과 <i>똑같은</i> 미로가 나와야 한다. 단순화 프림과 모양이 얼마나 다른지, 힙 때문에 얼마나 느려지는지(O(V log V)) 측정할 수 있다.</li>
+    <li><b>다른 방식 추가.</b> 윌슨 알고리즘처럼 모든 신장 트리를 같은 확률로 뽑는 방식을 추가해, 크루스칼과 막다른 길 비율·해 경로 길이가 얼마나 다른지 비교해 보고 싶다.</li>
+    <li><b>"어려움"을 더 직접 재기.</b> 막다른 길 비율과 해 경로 길이 외에, 해 경로 위 갈림길 수나 무작위 탐색 에이전트가 출구까지 가는 평균 걸음 수로 체감 난이도를 측정.</li>
+  </ol>
+</section>
+
+<!-- ============ 9. 참고, AI ============ -->
+<section>
+  <h2 class="np"><span class="no">8</span>참고 자료</h2>
+  <ol class="small">
+    <li>Jamis Buck, <i>Mazes for Programmers</i>, Pragmatic Bookshelf, 2015 — 세 알고리즘의 동작 설명.</li>
+    <li>Walter D. Pullen, "Maze Algorithms", Think Labyrinth. https://www.astrolog.org/labyrnth/algrithm.htm — 알고리즘별 막다른 길 비율 표, 진짜/단순화 프림 구분.</li>
+    <li>Wikipedia, "Maze generation algorithm".</li>
+    <li>Python 문서: <code>random</code>, <code>time.perf_counter_ns</code>, <code>tracemalloc</code>, <code>tokenize</code>.</li>
+    <li>수업 자료: 그래프 탐색(DFS/BFS), 최소 신장 트리, 유니온-파인드(경로 압축, 랭크 합치기).</li>
+  </ol>
+  <p class="small"><b>코드 출처.</b> 모든 코드는 위 자료의 알고리즘 설명을 바탕으로 이 프로젝트에서 새로 작성했다. 외부 저장소의 코드를 복사하지 않았다. 사용한 라이브러리: 생성·측정은 Python 표준 라이브러리만, 그래프는 matplotlib, 미로 그림은 Pillow (README에 구분해 적음).</p>
+
+  <h2 style="margin-top:7mm"><span class="no">9</span>AI 사용 내역</h2>
+  <table class="small">
+    <tr><th style="width:18%">항목</th><th>내용</th></tr>
+    <tr><td>도구</td><td>Claude (Anthropic, Claude Opus 5.5), 2026년 12월 11~12일</td></tr>
+    <tr><td>입력한 것</td><td>
+      <ul style="margin:0">
+        <li><b>처음 요청</b>: 직접 만든 중간 제출 슬라이드(pptx, 주제·세 방식·비교 기준·실험 계획·예상 결과 포함)와 과제 안내 페이지 URL을 주고, 중간 발표의 설계를 바탕으로 최종 제출물(코드 저장소와 보고서)을 어떻게 완성할지 맡김.</li>
+        <li><b>저장소 관련 질문</b>: 만든 zip 파일을 GitHub에 올리는 방법, 폴더를 잘못 끌어 올렸을 때 고치는 방법, 업로드 메뉴 위치. 실제로 만든 저장소 주소를 알려주고 확인을 요청함.</li>
+        <li><b>실행 방법 질문</b>: 내 노트북에서 코드를 실행하는 방법, 저장소 템플릿에 원래 있던 정렬 예제 파일을 지워야 하는지.</li>
+      </ul></td></tr>
+    <tr><td>받은 것</td><td>
+      <ul style="margin:0">
+        <li>중간 발표의 설계(세 방식, 기준, 크기·반복 횟수, 추가 실험)를 따르는 Python 구현: <code>src/</code>, <code>check.py</code>, <code>bench/run.py</code>, <code>bench/plot.py</code>, README.</li>
+        <li>측정 실행 결과와 그래프, 이 보고서의 초안.</li>
+        <li>결과를 보고 AI가 제안한 추가 실험: 크루스칼 단계별 시간 + 순차 순서 대조군(실험 6). 막다른 길 비율 참고값([2])도 AI가 웹에서 찾아 확인함.</li>
+        <li>GitHub 업로드와 실행 방법 안내.</li>
+      </ul></td></tr>
+    <tr><td>본인이 확인·수정한 것</td><td>
+      <ul style="margin:0">
+        <li>GitHub 저장소(<code>nuguri128/algorithms_final</code>)를 직접 만들고 파일을 올림. 폴더가 한 겹 더 생기는 문제를 발견해 바로잡았고, 올라간 파일 구성은 AI가 저장소를 받아 다시 확인함.</li>
+        <li>GitHub Codespaces에서 README 순서대로 전체 실험을 직접 다시 실행하고, 결과를 캡처해 원래 측정과 비교함(4-6).</li>
+        <li>저장소 템플릿(algorithm-env)에 원래 있던 정렬 예제 파일을 지울지 검토하고, 미로 코드 실행에는 영향이 없음을 확인함.</li>
+      </ul></td></tr>
+  </table>
+</section>
+
+</body>
+</html>
