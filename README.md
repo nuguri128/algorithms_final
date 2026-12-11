@@ -1,209 +1,76 @@
-# algorithm-env
+# maze-compare — 미로 생성 알고리즘 비교
 
-2026-2 **고급알고리즘**(SIT2001-01)의 **실습 환경 template**입니다.
-컴파일러와 Python이 들어 있는 컨테이너, `src`/`tests` 뼈대, 그리고 그것이
-실제로 도는지 보여 주는 정렬 예제 하나가 들어 있습니다.
+고급알고리즘 개인프로젝트 (2026). n × n 격자에서 **완전 미로(= 격자 그래프의 신장 트리)** 를 만드는 세 방식을 같은 조건에서 비교한다.
 
-- 강의 자료: [lec-algorithm.github.io/lecture](https://lec-algorithm.github.io/lecture/)
-- 강의 예제 코드: [lec-algorithm/algorithm-code](https://github.com/lec-algorithm/algorithm-code)
-- 시각화 자료: [lec-algorithm/algorithm-viz](https://github.com/lec-algorithm/algorithm-viz)
+| 방식 | 파일 | 핵심 아이디어 |
+|---|---|---|
+| 재귀 백트래킹 (무작위 DFS) | `src/backtrack.py` | 안 가 본 이웃으로 무작위 이동, 막히면 스택으로 되돌아감 |
+| 랜덤 프림 | `src/prim.py` | 미로 경계의 벽 후보 중 하나를 무작위로 골라 확장 |
+| 랜덤 크루스칼 | `src/kruskal.py` | 모든 벽을 섞고 유니온-파인드로 사이클이 안 생기는 벽만 허묾 |
 
-## 언제 쓰나
+비교 기준: 생성 시간, 추가 메모리 최대치, 미로 품질(막다른 길 비율 · 해 경로 길이), 구현 난이도(핵심 코드 줄 수).
 
-이 저장소는 **새 저장소의 출발점**입니다. 상단의 **Use this template**을 눌러
-자기 계정에 사본을 만들고 거기서 작업하세요.
+## 실행 방법
 
-- **과제**를 낼 때
-- **개인프로젝트**를 시작할 때 (수업계획서상 GitHub 저장소 제출이 필수입니다)
-- 알고리즘 코드를 돌려 볼 환경이 필요할 때
+필요한 것: Python 3.10 이상. 생성 코드와 측정은 표준 라이브러리만 쓰고, 그래프·그림에만 `matplotlib`, `Pillow` 가 필요하다.
 
-수업에서 다루는 예제 코드는 여기가 아니라 `algorithm-code`에 있습니다.
-그쪽은 매주 새 주제가 추가되므로, 복사하지 말고 저장소에서 바로 Codespace를
-만들거나 클론해서 `git pull`로 받으세요.
+```bash
+git clone <이 저장소 URL>
+cd maze-compare
+python -m pip install -r requirements.txt
 
-## 준비물
-
-**GitHub 계정 하나면 됩니다.** 로컬에서 돌리려면 Git과 Docker가 필요합니다.
-컴파일러와 Python은 컨테이너 이미지 안에 들어 있어 따로 설치하지 않습니다.
-
-## 시작하기 (권장): Codespaces
-
-1. 이 저장소 상단의 **Use this template** → **Create a new repository**
-2. 저장소 이름을 정합니다 (예: `algorithms-hw1`, `my-algorithm-project`)
-3. 만들어진 **내 저장소**에서 **Code** → **Codespaces** 탭
-4. **Create codespace on main**
-
-잠시 기다리면 브라우저에 VS Code가 뜹니다. **그 터미널이 곧 컨테이너 안**이므로
-바로 아래 [돌려보기](#돌려보기)로 넘어가면 됩니다.
-
-## 로컬에서 하기
-
-위와 같이 **내 저장소를 먼저 만든 뒤** 그것을 클론합니다.
-
-```sh
-git clone https://github.com/<본인 계정>/<내 저장소>.git
-cd <내 저장소>
-docker compose up -d
-docker compose exec lab bash
+python check.py              # 1) 정확성 검사 -> "ALL OK"
+python -m bench.run --quick  # 2) 빠른 확인 (몇 초)
+python -m bench.run          # 3) 전체 실험 (보고서와 같은 설정, 약 10~15분)
+python -m bench.plot         # 4) 그래프 + 요약표 생성
 ```
 
-처음 한 번은 이미지를 받느라 몇 분 걸립니다. 이후에는 몇 초면 뜹니다.
-**이후 모든 `docker compose` 명령은 이 폴더에서 칩니다.**
+Windows에서 `python` 대신 `py` 를 써야 할 수 있다. 명령은 모두 저장소 최상위 폴더에서 실행한다.
 
-VS Code를 쓴다면 Dev Containers 확장의 **Reopen in Container**를 골라도
-됩니다. Codespaces와 같은 설정을 씁니다.
+## 결과 파일
 
-## 돌려보기
-
-컨테이너 안에서 `make` 한 단어면 됩니다.
-
-- 실행
-
-```sh
-make run
+```
+results/
+├─ raw/
+│  ├─ main_time.csv          실험 1: 생성 시간 (방식 × n × seed)
+│  ├─ main_mem_quality.csv   실험 1: 메모리 peak, 품질 지표, 계수기
+│  ├─ prim_pop.csv           실험 2: 프림 swap-pop vs list.pop(k)
+│  ├─ rect.csv               실험 3: 직사각 격자 n × 4n
+│  ├─ recursion.csv          실험 4: 재귀 버전 백트래킹과 재귀 한도
+│  ├─ code_lines.csv         실험 5: 생성 함수 줄 수
+│  └─ env.txt                측정 환경
+├─ fig/                      그래프와 미로 그림 (bench.plot 이 생성)
+└─ summary.csv               보고서에 인용한 요약 수치
 ```
 
-- 결과
+`results/` 에 들어 있는 값은 보고서에 쓴 측정값이다. 다시 돌리면 덮어쓴다. 시간과 메모리는 기계마다 다르지만, 품질 지표와 계수기는 seed가 같으면 어디서 돌려도 똑같이 나온다.
 
-```console
-sorted: 1 2 3 4 5 6 7 8 9 10
-sorted: 1 2 3 4 5 6 7 8 9 10
+## 실험 설정
+
+| 항목 | 값 |
+|---|---|
+| 격자 크기 n | 16, 32, 64, 128, 256, 512 (V = 256 ~ 262,144) |
+| 반복 | 크기 · 방식마다 워밍업 1회(버림) + seed 0~29 (30회), 중앙값과 사분위 범위 보고 |
+| 입력 | 격자 크기와 seed 뿐. 세 방식에 같은 seed 목록 (`random.Random(seed)`) |
+| 시간 | `time.perf_counter_ns`, 생성 함수만. 매 실행 전 `gc.collect()` |
+| 메모리 | `tracemalloc` peak, 시간 측정과 별도 실행 |
+| 정확성 | 모든 메모리 실행 결과에 대해 허문 벽 = V−1, BFS로 모든 칸 도달 확인 |
+
+입력 데이터 파일은 따로 없다. 미로는 (방식, 크기, seed)로 완전히 다시 만들어진다.
+
+## 저장소 구성
+
+```
+src/        backtrack.py  prim.py  kruskal.py  grid.py(공통 표현)  draw.py(그림)  methods.py
+check.py    완전 미로 검사, 품질 지표
+bench/      run.py(측정)  plot.py(그래프)
+results/    측정 결과
+report/     보고서 (report.pdf, 원본 report.html)
 ```
 
-C와 Python 두 구현이 같은 결과를 냅니다.
+## 출처
 
-## 테스트
-
-- 실행
-
-```sh
-make test
-```
-
-- 결과
-
-```console
-ok    섞인 배열
-ok    이미 정렬된 배열
-ok    역순 배열
-ok    중복이 있는 배열
-ok    원소 하나
-ok    빈 배열
-
-6 checks, 0 failures
-...
-Ran 7 tests in 0.001s
-
-OK
-```
-
-테스트가 하나라도 실패하면 `make`가 0이 아닌 코드로 끝납니다. 과제를 내기
-전에 이 명령이 통과하는지 확인하세요.
-
-| 명령 | 하는 일 |
-| --- | --- |
-| `make run` | 예제 실행 (C · Python) |
-| `make test` | 유닛 테스트 (C · Python) |
-| `make run-c` · `make run-py` | 한쪽만 실행 |
-| `make test-c` · `make test-py` | 한쪽만 테스트 |
-| `make debug` | 디버그 심볼을 넣어 빌드 |
-| `make clean` | 빌드 산출물 정리 |
-
-## VS Code에서 실행·디버그
-
-Codespaces나 Dev Containers로 열었다면 편집기에서 바로 됩니다.
-
-| 하고 싶은 것 | 방법 |
-| --- | --- |
-| 파일 하나 실행 | 편집기 오른쪽 위 **▶ 버튼** (Code Runner) |
-| 전체 실행 | `Cmd/Ctrl + Shift + B` (기본 빌드 작업이 `make run`) |
-| 테스트 | 명령 팔레트 → **Tasks: Run Test Task** |
-| C 디버그 | `F5` → **C 디버그 (현재 파일)** |
-| Python 디버그 | `F5` → **Python 디버그 (현재 파일)** |
-
-`F5`를 누르면 빌드가 먼저 돌아 심볼이 있는 바이너리를 만들고 디버거가
-붙습니다. 중단점을 걸고 변수를 들여다볼 수 있습니다.
-
-### 파일 하나만 실행·디버그하기
-
-**C 디버그 (현재 파일)**은 열려 있는 `.c` 파일을 그대로 디버깅합니다. 폴더가
-늘어나도 구성을 새로 만들 필요가 없습니다.
-
-같은 폴더의 `.c`를 함께 링크하므로, 구현이 옆 파일에 있어도 됩니다. 대신
-**한 폴더에 `main`은 하나만** 두세요.
-
-터미널에서 직접 부를 수도 있습니다.
-
-```sh
-make src/main.debug.out && ./src/main.debug.out
-```
-
-### ▶ 버튼에 대해
-
-편집기 오른쪽 위의 ▶ 버튼은 **Code Runner** 확장이 제공합니다. C든 Python이든
-열려 있는 파일을 그대로 실행합니다.
-
-두 확장이 각각 ▶ 버튼을 내놓으면 헷갈리므로, C/C++ 확장 쪽은 꺼 두었습니다
-(`C_Cpp.debugShortcut`). 그쪽 버튼은 **파일 하나만** 컴파일해서 이런 오류를
-냅니다.
-
-```console
-undefined reference to `bubbleSort'
-collect2: error: ld returned 1 exit status
-```
-
-Code Runner도 기본 설정 그대로면 같은 문제가 나고, Python은 이미지에 없는
-`python`을 찾습니다. 그래서 `.vscode/settings.json`에서 두 가지를 고쳐
-두었습니다.
-
-- C는 `Makefile`의 `%.out` 규칙을 거쳐 **같은 폴더의 `.c`를 함께** 빌드합니다
-- Python은 `python3`로 실행합니다
-- 출력 패널이 아니라 **터미널**에서 돌립니다. 그래야 `scanf`나 `input()`이 멈추지 않습니다
-
-## 저장소 구조
-
-```plaintext
-algorithm-env/
-├── .devcontainer/devcontainer.json  # Codespaces · Dev Containers 설정
-├── compose.yml                      # 실습 컨테이너 (서비스 이름: lab)
-├── Dockerfile                       # gcc · gdb · make · python3 · git
-├── .vscode/                         # 빌드·디버그 설정 (F5, Cmd+Shift+B)
-├── Makefile                         # run · test · debug · clean
-├── src/
-│   ├── sort.h · sort.c              # C 구현
-│   ├── main.c                       # C 실행 예제
-│   ├── sort.py                      # Python 구현
-│   └── main.py                      # Python 실행 예제
-└── tests/
-    ├── test_sort.c                  # C 유닛 테스트 (표준 C만 사용)
-    └── test_sort.py                 # Python 유닛 테스트 (unittest)
-```
-
-## 규약
-
-- **실행 파일은 `*.out`으로 만듭니다.** `.gitignore`가 `*.out`만 걸러내므로,
-  컨테이너에서 컴파일한 Linux 바이너리가 커밋에 섞이지 않습니다.
-- **외부 라이브러리를 쓰지 않습니다.** C는 표준 라이브러리만, Python은 표준
-  모듈만 씁니다. C 테스트도 프레임워크 없이 `assert` 수준으로 직접 씁니다.
-- **C와 Python은 같은 알고리즘을 같은 이름의 함수로 구현합니다.** 언어 차이가
-  알고리즘 차이로 보이지 않게 합니다.
-- 파일명은 각 언어의 관례를 따릅니다. C는 camelCase(`bubbleSort`), Python은
-  snake_case(`bubble_sort`)입니다.
-
-## 자기 코드로 바꾸기
-
-`src`의 버블 정렬은 환경이 도는지 보여 주는 예제일 뿐입니다. 지우고 자기
-코드를 넣으세요. `tests`도 마찬가지입니다. 뼈대(`Makefile`, `src`, `tests`,
-컨테이너 설정)만 남기면 됩니다.
-
-## 변경 기록
-
-버전과 변경 내역은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
-
-## 정리
-
-```sh
-docker compose down
-```
-
-컨테이너를 지워도 코드는 그대로 남습니다.
+- 알고리즘 설명: Jamis Buck, *Mazes for Programmers* (2015) 및 저자 블로그의 maze generation 글 시리즈, Wikipedia "Maze generation algorithm".
+- 유니온-파인드: 수업 자료(경로 압축 + 랭크 합치기).
+- 코드는 위 설명을 바탕으로 새로 작성했으며 외부 코드를 복사하지 않았다. AI 사용 내역은 보고서 마지막 장에 적었다.
+- 라이브러리: 생성·측정은 Python 표준 라이브러리(`random`, `time`, `tracemalloc`, `collections`)만 사용. 그래프는 `matplotlib`, 미로 그림은 `Pillow`.

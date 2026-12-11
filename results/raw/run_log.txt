@@ -1,0 +1,41 @@
+  env: {'python': '3.13.18', 'implementation': 'CPython', 'os': 'Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39', 'machine': 'x86_64', 'processor': 'x86_64', 'cpu_count': 2, 'cpu': 'Intel(R) Xeon(R) Processor @ 2.30GHz', 'mem_total': '8216264 kB'}
+[1] main
+  n=  16 backtrack done
+  n=  16 prim      done
+  n=  16 kruskal   done
+  n=  32 backtrack done
+  n=  32 prim      done
+  n=  32 kruskal   done
+  n=  64 backtrack done
+  n=  64 prim      done
+  n=  64 kruskal   done
+  n= 128 backtrack done
+  n= 128 prim      done
+  n= 128 kruskal   done
+  n= 256 backtrack done
+  n= 256 prim      done
+  n= 256 kruskal   done
+  n= 512 backtrack done
+  n= 512 prim      done
+  n= 512 kruskal   done
+  -> results/raw/main_time.csv (540 rows)
+  -> results/raw/main_mem_quality.csv (540 rows)
+[2] prim pop
+  prim pop n=16 done
+  prim pop n=32 done
+  prim pop n=64 done
+  prim pop n=128 done
+  prim pop n=256 done
+  prim pop n=512 done
+  -> results/raw/prim_pop.csv (360 rows)
+[3] rect
+  rect 16x64 done
+  rect 32x128 done
+  rect 64x256 done
+  rect 128x512 done
+  -> results/raw/rect.csv (360 rows)
+[4] recursion
+  -> results/raw/recursion.csv (5 rows)
+[5] code lines
+  -> results/raw/code_lines.csv (3 rows)
+total 565 s
