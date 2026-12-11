@@ -1,4 +1,4 @@
-# maze-compare — 미로 생성 알고리즘 비교
+# 미로 생성 알고리즘 비교 (algorithms_final)
 
 고급알고리즘 개인프로젝트 (2026). n × n 격자에서 **완전 미로(= 격자 그래프의 신장 트리)** 를 만드는 세 방식을 같은 조건에서 비교한다.
 
@@ -15,8 +15,8 @@
 필요한 것: Python 3.10 이상. 생성 코드와 측정은 표준 라이브러리만 쓰고, 그래프·그림에만 `matplotlib`, `Pillow` 가 필요하다.
 
 ```bash
-git clone <이 저장소 URL>
-cd maze-compare
+git clone https://github.com/nuguri128/algorithms_final.git
+cd algorithms_final
 python -m pip install -r requirements.txt
 
 python check.py              # 1) 정확성 검사 -> "ALL OK"
@@ -25,7 +25,7 @@ python -m bench.run          # 3) 전체 실험 (보고서와 같은 설정, 약
 python -m bench.plot         # 4) 그래프 + 요약표 생성
 ```
 
-Windows에서 `python` 대신 `py` 를 써야 할 수 있다. 명령은 모두 저장소 최상위 폴더에서 실행한다.
+Windows에서 `python` 대신 `py` 를 써야 할 수 있다. 명령은 모두 저장소 최상위 폴더에서 실행한다. GitHub의 Code > Download ZIP으로 받았다면 압축을 푼 `algorithms_final-main` 폴더 안에서 실행한다.
 
 ## 결과 파일
 
