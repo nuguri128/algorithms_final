@@ -70,7 +70,7 @@ report/     보고서 (report.pdf, 원본 report.html)
 
 ## 출처
 
-- 알고리즘 설명: Jamis Buck, *Mazes for Programmers* (2015) 및 저자 블로그의 maze generation 글 시리즈, Wikipedia "Maze generation algorithm".
-- 유니온-파인드: 수업 자료(경로 압축 + 랭크 합치기).
+- 알고리즘 설명: Wikipedia "Maze generation algorithm", 수업 자료(그래프 탐색, 최소 신장 트리, 유니온-파인드의 경로 압축 + 랭크 합치기).
+- Python 문서: `random`, `time.perf_counter_ns`, `tracemalloc`, `tokenize`.
 - 코드는 위 설명을 바탕으로 새로 작성했으며 외부 코드를 복사하지 않았다. AI 사용 내역은 보고서 마지막 장에 적었다.
 - 라이브러리: 생성·측정은 Python 표준 라이브러리(`random`, `time`, `tracemalloc`, `collections`)만 사용. 그래프는 `matplotlib`, 미로 그림은 `Pillow`.
